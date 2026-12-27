@@ -310,7 +310,7 @@ cargo build --manifest-path installer/Cargo.toml --locked --release --bin alicen
 python -X utf8 tools/package_release.py --patch work/p26613101 --payload work/alicenation-1.1.0-v1.akp --readme docs/release-readme-1.1.0.txt --output dist/releases/Alicenation-1.1.0-Korean-v1
 ```
 
-## 현재 배포: 1.1.2 Steam 빌드 26643402
+## 1.1.2 Steam 빌드 26643402
 
 인스톨러 1.2.9는 게임 1.1.2의 버전·콘텐츠 설정·전체 패치 원본 해시를 검사한다.
 새 백업은 `backup/1.1.2/`에 보관한다. 25개 Rust 테스트에는 1.1.0에서의
@@ -324,4 +324,27 @@ installer/target/release/pack-payload.exe work/b26643402 work/p26643402 work/ali
 $env:ALICE_PAYLOAD = (Resolve-Path 'work/alicenation-1.1.2-v1.akp').Path
 cargo build --manifest-path installer/Cargo.toml --locked --release --bin alicenation-korean
 python -X utf8 tools/package_release.py --patch work/p26643402 --payload work/alicenation-1.1.2-v1.akp --readme docs/release-readme-1.1.2.txt --output dist/releases/Alicenation-1.1.2-Korean-v1
+```
+
+## 현재 배포 1.1.3 Steam 빌드 27588378
+
+인스톨러 1.2.10은 게임 실행 파일, globalgamemanagers, Addressables의
+settings.json과 패치 대상 파일의 해시를 검사한다. 1.1.2와 1.1.3은 같은
+실행 파일과 resources.assets를 사용하므로, 버전과 콘텐츠 설정을 함께 확인한다.
+백업은 `backup/1.1.3/`에 보관한다. 26개 Rust 테스트에는 1.1.2 설치 이력과
+백업 보존, 서로 다른 버전의 파일이 섞인 상태에서 설치 거부, 원상 복구가 포함된다.
+패키징 검사는 7,501항목과 대사 키 연결 0개를 요구한다.
+
+[1.1.3 리소스 빌드](update-27588378.md) 후 저장소 루트에서 다음을 실행한다.
+
+```powershell
+cargo test --manifest-path installer/Cargo.toml --locked
+cargo clippy --manifest-path installer/Cargo.toml --locked --all-targets -- -D warnings
+cargo build --manifest-path installer/Cargo.toml --locked --bin pack-payload
+python -X utf8 tools/test_pack_gate.py
+cargo build --manifest-path installer/Cargo.toml --locked --release --no-default-features --bin pack-payload
+installer/target/release/pack-payload.exe work/b27588378 work/p27588378 work/alicenation-1.1.3-v1.akp
+$env:ALICE_PAYLOAD = (Resolve-Path 'work/alicenation-1.1.3-v1.akp').Path
+cargo build --manifest-path installer/Cargo.toml --locked --release --bin alicenation-korean
+python -X utf8 tools/package_release.py --patch work/p27588378 --payload work/alicenation-1.1.3-v1.akp --readme docs/release-readme-1.1.3.txt --output dist/releases/Alicenation-1.1.3-Korean-v1
 ```

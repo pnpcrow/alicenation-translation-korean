@@ -511,6 +511,8 @@ mod tests {
             b"version 1.0.9 fixture".as_slice()
         } else if version == "1.0.10" {
             b"version 1.0.10 fixture".as_slice()
+        } else if version == "1.1.3" {
+            b"version 1.1.3 fixture".as_slice()
         } else if version == "1.1.2" {
             b"version 1.1.2 fixture".as_slice()
         } else if version == "1.1.0" {
@@ -525,7 +527,7 @@ mod tests {
             b"version 1.0.6 fixture".as_slice()
         };
         for path in ["alicenation.exe", "alicenation_Data/globalgamemanagers"] {
-            // Steam kept the executable and bundleVersion unchanged in this update.
+            // These builds use the same executable, even across version changes.
             let guard_data = if matches!(
                 version,
                 "1.0.10-b26075487"
@@ -536,6 +538,7 @@ mod tests {
                     | "1.0.12-b26489605"
                     | "1.1.0"
                     | "1.1.2"
+                    | "1.1.3"
             ) && path == "alicenation.exe"
             {
                 b"version 1.0.10 fixture".as_slice()
@@ -568,6 +571,7 @@ mod tests {
                 | "1.0.12-b26489605"
                 | "1.1.0"
                 | "1.1.2"
+                | "1.1.3"
         ) {
             manifest.guards.push(Guard {
                 path: settings_path.into(),
@@ -578,7 +582,13 @@ mod tests {
         let mut files = vec!["GameAssembly.dll", "alicenation_Data/resources.assets"];
         if matches!(
             version,
-            "1.0.11" | "1.0.11-b26301409" | "1.0.12" | "1.0.12-b26489605" | "1.1.0" | "1.1.2"
+            "1.0.11"
+                | "1.0.11-b26301409"
+                | "1.0.12"
+                | "1.0.12-b26489605"
+                | "1.1.0"
+                | "1.1.2"
+                | "1.1.3"
         ) {
             files.push("alicenation_Data/il2cpp_data/Metadata/global-metadata.dat");
         }
@@ -593,7 +603,9 @@ mod tests {
                 b"Updated Japanese language resource for build 26075487".as_slice()
             } else if version == "1.0.10-b26123177" {
                 b"Updated Japanese language resource for build 26123177".as_slice()
-            } else if version == "1.1.2" {
+            } else if version == "1.1.3" && path != "alicenation_Data/resources.assets" {
+                b"Updated 1.1.3 code and metadata".as_slice()
+            } else if matches!(version, "1.1.2" | "1.1.3") {
                 b"Updated 1.1.2 code, resources and metadata".as_slice()
             } else if version == "1.1.0" {
                 b"Updated 1.1.0 code, resources and metadata".as_slice()
@@ -1047,6 +1059,29 @@ mod tests {
                 "1.1.2"
             );
         }
+    }
+
+    #[test]
+    fn game_1_1_3_upgrade_rejects_mixed_files_and_preserves_backups() {
+        check_steam_update("1.1.2", "1.1.3");
+        let (old_game, old_bytes) = fixture_for("1.1.2");
+        let (new_game, new_bytes) = fixture_for("1.1.3");
+        let bytes = package::encode_set(&[&new_bytes, &old_bytes]).unwrap();
+        let set = PackageSet::read(&bytes).unwrap();
+        for (dir, version) in [(&old_game, "1.1.2"), (&new_game, "1.1.3")] {
+            assert_eq!(
+                set.select(dir.path()).unwrap().manifest.game_version,
+                version
+            );
+        }
+        // The executable and resources match. A stale settings file must still block installation.
+        let settings = "alicenation_Data/StreamingAssets/aa/settings.json";
+        fs::copy(
+            old_game.path().join(settings),
+            new_game.path().join(settings),
+        )
+        .unwrap();
+        assert!(set.select(new_game.path()).is_err());
     }
 
     #[test]

@@ -112,7 +112,8 @@ impl Manifest {
                     "1.0.12",
                     "1.0.12-b26489605",
                     "1.1.0",
-                    "1.1.2"
+                    "1.1.2",
+                    "1.1.3",
                 ]
                 .contains(&self.game_version.as_str()),
             "지원하지 않는 패치 형식 또는 게임 버전"
@@ -138,6 +139,7 @@ impl Manifest {
                         | "1.0.12-b26489605"
                         | "1.1.0"
                         | "1.1.2"
+                        | "1.1.3"
                 ) && row.path == "alicenation_Data/il2cpp_data/Metadata/global-metadata.dat")
                 || row.path == "alicenation_Data/resources.assets"
                 || row.path == "alicenation_Data/StreamingAssets/aa/catalog.json"
@@ -181,6 +183,7 @@ impl Manifest {
                 | "1.0.12-b26489605"
                 | "1.1.0"
                 | "1.1.2"
+                | "1.1.3"
         ) {
             expected_guards.insert("alicenation_Data/StreamingAssets/aa/settings.json");
         }
